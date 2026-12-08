@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Death Certificate Registration System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=Source+Serif+4:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+:root {
+  --teal-900: #0b3b45;
+  --teal-800: #0f4c5a;
+  --teal-600: #1b7585;
+  --teal-100: #d8ecef;
+  --amber: #f2a93b;
+  --amber-dark: #c97f0a;
+  --mist: #eef4f5;
+  --card: #ffffff;
+  --ink: #17262b;
+  --muted: #5f747b;
+  --line: #d9e4e6;
+  --green: #2a9163;
+  --red: #cf4a43;
+  --blue: #3a74cf;
+  --violet: #7a5bc4;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: "Public Sans", system-ui, sans-serif;
+  background: var(--mist);
+  color: var(--ink);
+  font-size: 15px;
+  line-height: 1.5;
+}
+h1, h2, h3 { font-family: "Source Serif 4", Georgia, serif; margin: 0; color: var(--teal-900); }
+button { font-family: inherit; cursor: pointer; }
+a { color: var(--teal-600); }
+.hidden { display: none !important; }
+
+/* ---------- login screen ---------- */
+#auth { min-height: 100vh; display: grid; grid-template-columns: 1.1fr 1fr; }
+.auth-side {
+  background: linear-gradient(160deg, var(--teal-900), var(--teal-600));
+  color: #fff; padding: 56px; display: flex; flex-direction: column; justify-content: space-between;
+}
+.auth-side h1 { color: #fff; font-size: 40px; line-height: 1.15; max-width: 420px; }
+.auth-side p { max-width: 400px; opacity: .85; }
+.auth-side .brand { font-weight: 600; letter-spacing: .3px; display: flex; gap: 10px; align-items: center; }
+.auth-side .brand i { color: var(--amber); font-size: 22px; }
+.auth-points { list-style: none; padding: 0; margin: 28px 0 0; display: grid; gap: 14px; }
+.auth-points li { display: flex; gap: 12px; align-items: center; opacity: .92; }
+.auth-points i { width: 34px; height: 34px; border-radius: 50%; background: rgba(255,255,255,.14); display: grid; place-items: center; font-size: 14px; }
+.auth-main { display: grid; place-items: center; padding: 32px; }
+.auth-box { width: 100%; max-width: 400px; }
+.auth-box h2 { font-size: 28px; margin-bottom: 4px; }
+.auth-box .sub { color: var(--muted); margin: 0 0 22px; }
+.tabs { display: flex; gap: 6px; background: var(--teal-100); padding: 4px; border-radius: 10px; margin-bottom: 22px; }
+.tabs button { flex: 1; border: 0; background: transparent; padding: 9px; border-radius: 8px; font-weight: 600; color: var(--teal-800); }
+.tabs button.on { background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,.1); }
+
+/* ---------- form controls ---------- */
+label { display: block; font-size: 13px; font-weight: 600; color: var(--teal-800); margin: 14px 0 5px; }
+input, select, textarea {
+  width: 100%; padding: 10px 12px; border: 1.5px solid var(--line); border-radius: 9px;
+  font: inherit; background: #fff; color: var(--ink);
+}
+input:focus, select:focus, textarea:focus { outline: none; border-color: var(--teal-600); box-shadow: 0 0 0 3px rgba(27,117,133,.15); }
+.btn {
+  border: 0; border-radius: 9px; padding: 10px 18px; font-weight: 600; font-size: 14px;
+  display: inline-flex; align-items: center; gap: 8px; background: var(--teal-800); color: #fff;
+}
+.btn:hover { background: var(--teal-900); }
+.btn.amber { background: var(--amber); color: #3a2800; }
+.btn.amber:hover { background: #e59a24; }
+.btn.green { background: var(--green); }
+.btn.red { background: var(--red); }
+.btn.ghost { background: transparent; color: var(--teal-800); border: 1.5px solid var(--line); }
+.btn.ghost:hover { background: var(--teal-100); }
+.btn.small { padding: 6px 12px; font-size: 13px; }
+.btn.block { width: 100%; justify-content: center; margin-top: 20px; padding: 12px; }
+.row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+
+/* ---------- app shell ---------- */
+#app { display: grid; grid-template-columns: 250px 1fr; min-height: 100vh; }
+aside { background: var(--teal-900); color: #cfe3e7; padding: 22px 14px; display: flex; flex-direction: column; position: sticky; top: 0; height: 100vh; }
+aside .brand { color: #fff; font-family: "Source Serif 4", serif; font-weight: 700; font-size: 19px; padding: 0 10px 22px; display: flex; gap: 10px; align-items: center; }
+aside .brand i { color: var(--amber); }
+nav button {
+  width: 100%; text-align: left; background: transparent; border: 0; color: inherit;
+  padding: 11px 12px; border-radius: 9px; display: flex; gap: 12px; align-items: center; font-size: 14.5px; margin-bottom: 3px;
+}
+nav button i { width: 20px; text-align: center; }
+nav button:hover { background: rgba(255,255,255,.07); }
+nav button.on { background: var(--teal-600); color: #fff; }
+.me { margin-top: auto; border-top: 1px solid rgba(255,255,255,.12); padding: 16px 10px 0; font-size: 13px; }
+.me b { display: block; color: #fff; font-size: 14px; }
+.me .role { display: inline-block; margin: 4px 0 10px; background: rgba(242,169,59,.18); color: var(--amber); padding: 2px 9px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+.me button { background: none; border: 0; color: #cfe3e7; padding: 0; display: flex; gap: 8px; align-items: center; }
+.me button:hover { color: #fff; }
+
+main { padding: 30px 38px 60px; min-width: 0; }
+.page-head { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 24px; gap: 16px; flex-wrap: wrap; }
+.page-head h2 { font-size: 28px; }
+.page-head p { margin: 2px 0 0; color: var(--muted); }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 22px; }
+
+/* ---------- dashboard ---------- */
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 16px; margin-bottom: 22px; }
+.stat { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 18px; display: flex; gap: 14px; align-items: center; }
+.stat .ico { width: 46px; height: 46px; border-radius: 12px; display: grid; place-items: center; font-size: 19px; color: #fff; }
+.stat b { font-size: 26px; display: block; line-height: 1.1; color: var(--teal-900); }
+.stat span { color: var(--muted); font-size: 13px; }
+.two-col { display: grid; grid-template-columns: 1.2fr 1fr; gap: 18px; }
+.bar-row { display: grid; grid-template-columns: 150px 1fr 30px; align-items: center; gap: 12px; margin: 11px 0; font-size: 13.5px; }
+.bar { height: 10px; background: var(--mist); border-radius: 10px; overflow: hidden; }
+.bar i { display: block; height: 100%; border-radius: 10px; }
+.mini-item { display: flex; justify-content: space-between; gap: 10px; padding: 11px 0; border-bottom: 1px solid var(--line); cursor: pointer; }
+.mini-item:last-child { border-bottom: 0; }
+.mini-item:hover b { color: var(--teal-600); }
+.mini-item small { color: var(--muted); display: block; }
+
+/* ---------- table ---------- */
+.toolbar { display: flex; gap: 12px; margin-bottom: 16px; flex-wrap: wrap; }
+.toolbar .search { position: relative; flex: 1; min-width: 220px; }
+.toolbar .search i { position: absolute; left: 12px; top: 13px; color: var(--muted); }
+.toolbar .search input { padding-left: 36px; }
+.toolbar select { width: 200px; }
+table { width: 100%; border-collapse: collapse; }
+th { text-align: left; font-size: 12.5px; color: var(--muted); font-weight: 600; padding: 10px 12px; border-bottom: 2px solid var(--line); }
+td { padding: 13px 12px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+tbody tr { cursor: pointer; }
+tbody tr:hover { background: #f6fafa; }
+.badge { display: inline-flex; gap: 6px; align-items: center; padding: 3px 10px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+.b-SUBMITTED { background: #e3edfb; color: var(--blue); }
+.b-VERIFIED { background: #ece6f8; color: var(--violet); }
+.b-CORRECTION_REQUESTED { background: #fdf0d9; color: var(--amber-dark); }
+.b-APPROVED { background: #ddf2e8; color: var(--green); }
+.b-REJECTED { background: #fae2e0; color: var(--red); }
+.b-CERTIFIED { background: var(--teal-800); color: #fff; }
+.b-PENDING { background: #eceff0; color: var(--muted); }
+.empty { text-align: center; padding: 50px 20px; color: var(--muted); }
+.empty i { font-size: 36px; color: var(--teal-100); display: block; margin-bottom: 10px; }
+
+/* ---------- detail drawer ---------- */
+.overlay { position: fixed; inset: 0; background: rgba(11,59,69,.45); display: flex; justify-content: flex-end; z-index: 50; }
+.drawer { background: #fff; width: min(560px, 100%); height: 100%; overflow-y: auto; padding: 28px; box-shadow: -8px 0 30px rgba(0,0,0,.18); }
+.drawer-head { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 18px; }
+.drawer-head h2 { font-size: 24px; }
+.x { background: none; border: 0; font-size: 20px; color: var(--muted); }
+.steps { display: flex; margin: 20px 0 26px; }
+.step { flex: 1; text-align: center; font-size: 12px; color: var(--muted); position: relative; }
+.step::before { content: ""; position: absolute; top: 15px; left: -50%; width: 100%; height: 3px; background: var(--line); }
+.step:first-child::before { display: none; }
+.step .dot { width: 32px; height: 32px; border-radius: 50%; background: var(--line); color: #fff; display: grid; place-items: center; margin: 0 auto 6px; position: relative; z-index: 1; font-size: 13px; }
+.step.done .dot { background: var(--teal-600); }
+.step.done::before { background: var(--teal-600); }
+.step.bad .dot { background: var(--red); }
+.step.warn .dot { background: var(--amber); }
+.kv { display: grid; grid-template-columns: 140px 1fr; gap: 8px 12px; margin: 0 0 22px; }
+.kv dt { color: var(--muted); font-size: 13px; }
+.kv dd { margin: 0; font-weight: 500; }
+.section-title { font-size: 15px; font-family: "Public Sans", sans-serif; font-weight: 700; margin: 24px 0 10px; display: flex; gap: 8px; align-items: center; }
+.doc { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; margin-bottom: 8px; }
+.doc .ico { width: 36px; height: 36px; border-radius: 9px; background: var(--teal-100); color: var(--teal-800); display: grid; place-items: center; }
+.doc .grow { flex: 1; min-width: 0; }
+.doc .grow small { color: var(--muted); }
+.note { background: #fdf6e7; border-left: 4px solid var(--amber); padding: 10px 14px; border-radius: 6px; margin-bottom: 18px; font-size: 14px; }
+.actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+
+/* ---------- toast ---------- */
+#toasts { position: fixed; right: 22px; bottom: 22px; z-index: 100; display: grid; gap: 10px; }
+.toast { background: var(--teal-900); color: #fff; padding: 12px 18px; border-radius: 10px; display: flex; gap: 10px; align-items: center; box-shadow: 0 6px 20px rgba(0,0,0,.25); }
+.toast.err { background: var(--red); }
+.toast.ok i { color: #7fe0b2; }
+
+.verify-result { margin-top: 18px; padding: 18px; border-radius: 12px; }
+.verify-result.good { background: #ddf2e8; }
+.verify-result.bad { background: #fae2e0; }
+
+@media (max-width: 900px) {
+  #auth { grid-template-columns: 1fr; }
+  .auth-side { display: none; }
+  #app { grid-template-columns: 1fr; }
+  aside { position: static; height: auto; }
+  nav { display: flex; flex-wrap: wrap; gap: 4px; }
+  nav button { width: auto; }
+  .me { display: none; }
+  main { padding: 20px 16px 50px; }
+  .two-col, .row { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- ======================= LOGIN / REGISTER ======================= -->
+<section id="auth">
+  <div class="auth-side">
+    <div class="brand"><i class="fa-solid fa-landmark"></i> Civil Registration Office</div>
+    <div>
+      <h1>Register a death and get the certificate without the queue.</h1>
+      <p style="margin-top:14px">Submit the details once, upload the papers, and follow your application until the certificate is ready.</p>
+      <ul class="auth-points">
+        <li><i class="fa-solid fa-file-circle-check"></i> Apply online from any device</li>
+        <li><i class="fa-solid fa-magnifying-glass-chart"></i> Track every step of your application</li>
+        <li><i class="fa-solid fa-shield-halved"></i> Records stay private and role-protected</li>
+        <li><i class="fa-solid fa-qrcode"></i> Anyone can check a certificate number</li>
+      </ul>
+    </div>
+    <small style="opacity:.6">Death Certificate Registration System</small>
+  </div>
+  <div class="auth-main">
+    <div class="auth-box">
+      <h2 id="authTitle">Welcome back</h2>
+      <p class="sub" id="authSub">Sign in to continue.</p>
+      <div class="tabs">
+        <button id="tabLogin" class="on">Sign in</button>
+        <button id="tabReg">Create account</button>
+      </div>
+      <form id="loginForm">
+        <label>Email</label><input id="lEmail" type="email" required>
+        <label>Password</label><input id="lPass" type="password" required>
+        <button class="btn block" type="submit"><i class="fa-solid fa-right-to-bracket"></i> Sign in</button>
+      </form>
+      <form id="regForm" class="hidden">
+        <label>Full name</label><input id="rName" required>
+        <div class="row">
+          <div><label>Email</label><input id="rEmail" type="email" required></div>
+          <div><label>Phone</label><input id="rPhone"></div>
+        </div>
+        <label>Password</label><input id="rPass" type="password" minlength="6" required>
+        <div class="row">
+          <div><label>Relationship to deceased</label>
+            <select id="rRel"><option>Son</option><option>Daughter</option><option>Spouse</option><option>Parent</option><option>Sibling</option><option>Other relative</option><option>Other</option></select>
+          </div>
+          <div><label>Address</label><input id="rAddr"></div>
+        </div>
+        <button class="btn block" type="submit"><i class="fa-solid fa-user-plus"></i> Create account</button>
+      </form>
+      <p style="margin-top:22px;text-align:center"><a href="#" id="publicVerify"><i class="fa-solid fa-certificate"></i> Verify a certificate number</a></p>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= MAIN APP ======================= -->
+<div id="app" class="hidden">
+  <aside>
+    <div class="brand"><i class="fa-solid fa-feather-pointed"></i> DCRS</div>
+    <nav id="nav"></nav>
+    <div class="me">
+      <b id="meName"></b>
+      <span class="role" id="meRole"></span>
+      <button id="logout"><i class="fa-solid fa-arrow-right-from-bracket"></i> Sign out</button>
+    </div>
+  </aside>
+  <main id="view"></main>
+</div>
+
+<div id="drawerHost"></div>
+<div id="toasts"></div>
+
+<script>
+// ---------------------------------------------------------------
+// state + small helpers
+// ---------------------------------------------------------------
+const state = { token: localStorage.getItem("dcrs_token"), role: localStorage.getItem("dcrs_role"),
+                name: localStorage.getItem("dcrs_name"), apps: [], page: "dashboard", filter: "", search: "" };
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+const STATUS_LABEL = {
+  SUBMITTED: "Submitted", VERIFIED: "Verified", CORRECTION_REQUESTED: "Needs correction",
+  APPROVED: "Approved", REJECTED: "Rejected", CERTIFIED: "Certificate issued"
+};
+const STATUS_COLOR = {
+  SUBMITTED: "#3a74cf", VERIFIED: "#7a5bc4", CORRECTION_REQUESTED: "#f2a93b",
+  APPROVED: "#2a9163", REJECTED: "#cf4a43", CERTIFIED: "#0f4c5a"
+};
+const STATUS_ICON = {
+  SUBMITTED: "fa-paper-plane", VERIFIED: "fa-clipboard-check", CORRECTION_REQUESTED: "fa-pen-to-square",
+  APPROVED: "fa-circle-check", REJECTED: "fa-circle-xmark", CERTIFIED: "fa-award"
+};
+const ROLE_LABEL = { ADMIN: "Administrator", APPLICANT: "Applicant", HOSPITAL_STAFF: "Hospital staff", REGISTRAR: "Registrar", VERIFIER: "Verifier" };
+
+function badge(status) {
+  return `<span class="badge b-${status}"><i class="fa-solid ${STATUS_ICON[status] || "fa-circle"}"></i>${STATUS_LABEL[status] || status}</span>`;
+}
+
+function toast(msg, isError) {
+  const t = document.createElement("div");
+  t.className = "toast " + (isError ? "err" : "ok");
+  t.innerHTML = `<i class="fa-solid ${isError ? "fa-triangle-exclamation" : "fa-circle-check"}"></i><span>${esc(msg)}</span>`;
+  $("toasts").appendChild(t);
+  setTimeout(() => t.remove(), 4000);
+}
+
+async function api(path, opts = {}) {
+  const headers = {};
+  if (state.token) headers["Authorization"] = "Bearer " + state.token;
+  let body = opts.body;
+  if (body && !(body instanceof FormData)) {
+    headers["Content-Type"] = "application/json";
+    body = JSON.stringify(body);
+  }
+  const res = await fetch(path, { method: opts.method || "GET", headers, body });
+  if (opts.blob) {
+    if (!res.ok) throw new Error("Could not download the file");
+    return res.blob();
+  }
+  const data = await res.json().catch(() => ({}));
+  if (res.status === 401 && state.token) { signOut(); throw new Error("Session expired, please sign in again"); }
+  if (!res.ok) throw new Error(data.error || "Something went wrong");
+  return data;
+}
+
+function fmtDate(iso) {
+  if (!iso) return "-";
+  return new Date(iso).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
+}
+
+// ---------------------------------------------------------------
+// login / register
+// ---------------------------------------------------------------
+$("tabLogin").onclick = () => showAuthTab("login");
+$("tabReg").onclick = () => showAuthTab("reg");
+function showAuthTab(which) {
+  const login = which === "login";
+  $("loginForm").classList.toggle("hidden", !login);
+  $("regForm").classList.toggle("hidden", login);
+  $("tabLogin").classList.toggle("on", login);
+  $("tabReg").classList.toggle("on", !login);
+  $("authTitle").textContent = login ? "Welcome back" : "Create your account";
+  $("authSub").textContent = login ? "Sign in to continue." : "Applicants can register here. Staff accounts are created by the administrator.";
+}
+
+$("loginForm").onsubmit = async (e) => {
+  e.preventDefault();
+  try {
+    const r = await api("/api/auth/login", { method: "POST", body: { email: $("lEmail").value, password: $("lPass").value } });
+    state.token = r.token; state.role = r.role; state.name = r.name;
+    localStorage.setItem("dcrs_token", r.token); localStorage.setItem("dcrs_role", r.role); localStorage.setItem("dcrs_name", r.name);
+    startApp();
+  } catch (err) { toast(err.message, true); }
+};
+
+$("regForm").onsubmit = async (e) => {
+  e.preventDefault();
+  try {
+    await api("/api/auth/register", { method: "POST", body: {
+      name: $("rName").value, email: $("rEmail").value, phone: $("rPhone").value,
+      password: $("rPass").value, address: $("rAddr").value, relationship_to_deceased: $("rRel").value } });
+    toast("Account created. You can sign in now.");
+    $("lEmail").value = $("rEmail").value;
+    showAuthTab("login");
+  } catch (err) { toast(err.message, true); }
+};
+
+$("publicVerify").onclick = (e) => { e.preventDefault(); openVerifyDialog(); };
+
+function signOut() {
+  localStorage.clear();
+  state.token = state.role = state.name = null;
+  $("app").classList.add("hidden");
+  $("auth").classList.remove("hidden");
+}
+$("logout").onclick = signOut;
+
+// ---------------------------------------------------------------
+// app shell
+// ---------------------------------------------------------------
+function navItems() {
+  const items = [["dashboard", "fa-gauge-high", "Dashboard"], ["applications", "fa-folder-open", "Applications"]];
+  if (state.role === "APPLICANT" || state.role === "HOSPITAL_STAFF") items.push(["new", "fa-file-circle-plus", "New application"]);
+  if (state.role === "ADMIN") items.push(["users", "fa-users-gear", "Users"], ["hospitals", "fa-hospital", "Hospitals"]);
+  items.push(["verify", "fa-certificate", "Verify certificate"]);
+  return items;
+}
+
+function startApp() {
+  $("auth").classList.add("hidden");
+  $("app").classList.remove("hidden");
+  $("meName").textContent = state.name;
+  $("meRole").textContent = ROLE_LABEL[state.role] || state.role;
+  go("dashboard");
+}
+
+function go(page) {
+  state.page = page;
+  $("nav").innerHTML = navItems().map(([id, icon, label]) =>
+    `<button data-p="${id}" class="${id === page ? "on" : ""}"><i class="fa-solid ${icon}"></i>${label}</button>`).join("");
+  $("nav").querySelectorAll("button").forEach(b => b.onclick = () => go(b.dataset.p));
+  const pages = { dashboard: pageDashboard, applications: pageApplications, new: pageNew, users: pageUsers, hospitals: pageHospitals, verify: pageVerify };
+  pages[page]();
+}
+
+async function loadApps() {
+  try { state.apps = await api("/api/applications"); }
+  catch (err) { toast(err.message, true); state.apps = []; }
+}
+
+// ---------------------------------------------------------------
+// dashboard
+// ---------------------------------------------------------------
+async function pageDashboard() {
+  $("view").innerHTML = `<div class="empty"><i class="fa-solid fa-spinner fa-spin"></i>Loading...</div>`;
+  await loadApps();
+  const count = (s) => state.apps.filter(a => a.status === s).length;
+  const waiting = { VERIFIER: count("SUBMITTED"), REGISTRAR: count("VERIFIED") }[state.role];
+  const stats = [
+    ["Total applications", state.apps.length, "fa-folder-open", "#1b7585"],
+    ["Under review", count("SUBMITTED") + count("VERIFIED"), "fa-hourglass-half", "#3a74cf"],
+    ["Needs correction", count("CORRECTION_REQUESTED"), "fa-pen-to-square", "#f2a93b"],
+    ["Certificates issued", count("CERTIFIED"), "fa-award", "#2a9163"],
+  ];
+  const max = Math.max(1, ...Object.keys(STATUS_LABEL).map(count));
+  const bars = Object.keys(STATUS_LABEL).map(s => `
+    <div class="bar-row"><span>${STATUS_LABEL[s]}</span>
+      <div class="bar"><i style="width:${count(s) / max * 100}%;background:${STATUS_COLOR[s]}"></i></div><b>${count(s)}</b></div>`).join("");
+  const recent = state.apps.slice(0, 5).map(a => `
+    <div class="mini-item" onclick="openApp(${a.application_id})">
+      <div><b>${esc(a.deceased.name)}</b><small>Application #${a.application_id} · ${fmtDate(a.submission_date)}</small></div>${badge(a.status)}</div>`).join("")
+    || `<div class="empty"><i class="fa-regular fa-folder-open"></i>No applications yet.</div>`;
+
+  const greeting = new Date().getHours() < 12 ? "Good morning" : new Date().getHours() < 18 ? "Good afternoon" : "Good evening";
+  const hint = waiting ? `<p><i class="fa-solid fa-bell" style="color:var(--amber-dark)"></i> ${waiting} application${waiting > 1 ? "s are" : " is"} waiting for you.</p>` : "<p>Here is where things stand today.</p>";
+
+  $("view").innerHTML = `
+    <div class="page-head"><div><h2>${greeting}, ${esc(state.name.split(" ")[0])}</h2>${hint}</div>
+      ${(state.role === "APPLICANT" || state.role === "HOSPITAL_STAFF") ? `<button class="btn amber" onclick="go('new')"><i class="fa-solid fa-plus"></i> New application</button>` : ""}</div>
+    <div class="stats">${stats.map(([l, v, i, c]) => `
+      <div class="stat"><div class="ico" style="background:${c}"><i class="fa-solid ${i}"></i></div><div><b>${v}</b><span>${l}</span></div></div>`).join("")}</div>
+    <div class="two-col">
+      <div class="card"><h3 style="margin-bottom:8px">Applications by stage</h3>${bars}</div>
+      <div class="card"><h3 style="margin-bottom:8px">Latest activity</h3>${recent}</div>
+    </div>`;
+}
+
+// ---------------------------------------------------------------
+// applications list
+// ---------------------------------------------------------------
+async function pageApplications() {
+  await loadApps();
+  $("view").innerHTML = `
+    <div class="page-head"><div><h2>Applications</h2><p>Click a row to see details and take action.</p></div></div>
+    <div class="card">
+      <div class="toolbar">
+        <div class="search"><i class="fa-solid fa-magnifying-glass"></i><input id="q" placeholder="Search by name of deceased or application number" value="${esc(state.search)}"></div>
+        <select id="statusFilter"><option value="">All statuses</option>
+          ${Object.keys(STATUS_LABEL).map(s => `<option value="${s}" ${state.filter === s ? "selected" : ""}>${STATUS_LABEL[s]}</option>`).join("")}</select>
+      </div>
+      <div id="tableHost"></div>
+    </div>`;
+  $("q").oninput = (e) => { state.search = e.target.value; drawTable(); };
+  $("statusFilter").onchange = (e) => { state.filter = e.target.value; drawTable(); };
+  drawTable();
+}
+
+function drawTable() {
+  const q = state.search.trim().toLowerCase();
+  const rows = state.apps.filter(a =>
+    (!state.filter || a.status === state.filter) &&
+    (!q || a.deceased.name.toLowerCase().includes(q) || String(a.application_id) === q));
+  if (!rows.length) {
+    $("tableHost").innerHTML = `<div class="empty"><i class="fa-regular fa-folder-open"></i>No applications match.</div>`;
+    return;
+  }
+  $("tableHost").innerHTML = `<table><thead><tr><th>No.</th><th>Deceased</th><th>Date of death</th><th>Submitted</th><th>Status</th></tr></thead><tbody>
+    ${rows.map(a => `<tr onclick="openApp(${a.application_id})">
+      <td>#${a.application_id}</td><td><b>${esc(a.deceased.name)}</b></td>
+      <td>${fmtDate(a.deceased.date_of_death)}</td><td>${fmtDate(a.submission_date)}</td><td>${badge(a.status)}</td></tr>`).join("")}
+    </tbody></table>`;
+}
+
+// ---------------------------------------------------------------
+// new application
+// ---------------------------------------------------------------
+function pageNew() {
+  const today = new Date().toISOString().slice(0, 10);
+  $("view").innerHTML = `
+    <div class="page-head"><div><h2>New death registration</h2><p>Fill in the details of the person who passed away. You can add documents after submitting.</p></div></div>
+    <form class="card" id="newForm" style="max-width:760px">
+      <h3>About the deceased</h3>
+      <label>Full name</label><input name="deceased_name" required>
+      <div class="row">
+        <div><label>Gender</label><select name="gender"><option>Male</option><option>Female</option><option>Other</option></select></div>
+        <div><label>Age</label><input name="age" type="number" min="0" max="130"></div>
+      </div>
+      <div class="row">
+        <div><label>Date of birth</label><input name="date_of_birth" type="date" max="${today}"></div>
+        <div><label>Date of death</label><input name="date_of_death" type="date" max="${today}" required></div>
+      </div>
+      <div class="row">
+        <div><label>Time of death</label><input name="time_of_death" type="time"></div>
+        <div><label>Place of death</label><input name="place_of_death" placeholder="Hospital, home, city..." required></div>
+      </div>
+      <label>Address of the deceased</label><input name="address">
+      <label>Cause of death</label><textarea name="cause_of_death" rows="2"></textarea>
+      <div class="actions" style="margin-top:22px">
+        <button class="btn amber" type="submit"><i class="fa-solid fa-paper-plane"></i> Submit application</button>
+        <button class="btn ghost" type="button" onclick="go('dashboard')">Cancel</button>
+      </div>
+    </form>`;
+  $("newForm").onsubmit = async (e) => {
+    e.preventDefault();
+    const body = Object.fromEntries(new FormData(e.target).entries());
+    Object.keys(body).forEach(k => body[k] === "" && delete body[k]);
+    if (body.age) body.age = Number(body.age);
+    try {
+      const r = await api("/api/applications", { method: "POST", body });
+      toast("Application submitted. Please upload the supporting documents.");
+      await loadApps();
+      go("applications");
+      openApp(r.application_id);
+    } catch (err) { toast(err.message, true); }
+  };
+}
+
+// ---------------------------------------------------------------
+// application details drawer
+// ---------------------------------------------------------------
+const STEPS = [["SUBMITTED", "Submitted", "fa-paper-plane"], ["VERIFIED", "Verified", "fa-clipboard-check"],
+               ["APPROVED", "Approved", "fa-circle-check"], ["CERTIFIED", "Certificate", "fa-award"]];
+const ORDER = ["SUBMITTED", "VERIFIED", "APPROVED", "CERTIFIED"];
+
+function stepper(status) {
+  let reached = ORDER.indexOf(status);
+  if (status === "CORRECTION_REQUESTED") reached = 0;
+  if (status === "REJECTED") reached = 1;
+  return `<div class="steps">${STEPS.map(([id, label, icon], i) => {
+    let cls = i <= reached ? "done" : "";
+    if (status === "CORRECTION_REQUESTED" && i === 1) cls = "warn";
+    if (status === "REJECTED" && i === 2) cls = "bad";
+    const ic = cls === "bad" ? "fa-xmark" : cls === "warn" ? "fa-pen" : icon;
+    return `<div class="step ${cls}"><div class="dot"><i class="fa-solid ${ic}"></i></div>${label}</div>`;
+  }).join("")}</div>`;
+}
+
+async function openApp(id) {
+  let a;
+  try { a = await api("/api/applications/" + id); } catch (err) { return toast(err.message, true); }
+  const r = state.role;
+  const mine = r === "APPLICANT" || r === "HOSPITAL_STAFF";
+  const canEditDocs = mine && (a.status === "SUBMITTED" || a.status === "CORRECTION_REQUESTED");
+  const canReviewDocs = (r === "VERIFIER" || r === "REGISTRAR") && a.status !== "CERTIFIED";
+
+  const docs = a.documents.length ? a.documents.map(d => `
+    <div class="doc"><div class="ico"><i class="fa-solid fa-file-lines"></i></div>
+      <div class="grow"><b>${esc(d.type)}</b><br>${badge(d.status === "PENDING" ? "PENDING" : d.status)}</div>
+      <button class="btn ghost small" onclick="viewDoc(${d.document_id})"><i class="fa-solid fa-eye"></i> View</button>
+      ${canReviewDocs ? `<button class="btn green small" title="Mark verified" onclick="markDoc(${d.document_id},'VERIFIED',${id})"><i class="fa-solid fa-check"></i></button>
+      <button class="btn red small" title="Reject document" onclick="markDoc(${d.document_id},'REJECTED',${id})"><i class="fa-solid fa-xmark"></i></button>` : ""}
+    </div>`).join("") : `<div class="empty" style="padding:20px"><i class="fa-regular fa-file"></i>No documents uploaded yet.</div>`;
+
+  const upload = canEditDocs ? `
+    <form id="upForm" class="row" style="align-items:end;margin-top:12px">
+      <div><label>Document type</label><select id="docType"><option>Hospital death report</option><option>ID proof of deceased</option><option>ID proof of applicant</option><option>Address proof</option><option>Other</option></select></div>
+      <div><label>File (PDF, JPG, PNG)</label><input id="docFile" type="file" accept=".pdf,.jpg,.jpeg,.png" required></div>
+      <button class="btn small" type="submit" style="grid-column:1/-1;justify-self:start"><i class="fa-solid fa-upload"></i> Upload document</button>
+    </form>` : "";
+
+  let actions = "";
+  if ((r === "VERIFIER" || r === "REGISTRAR") && a.status === "SUBMITTED") actions = `
+    <label>Remarks</label><textarea id="remarks" rows="2" placeholder="Required if you ask for a correction"></textarea>
+    <div class="actions"><button class="btn green" onclick="verifyApp(${id},'VERIFIED')"><i class="fa-solid fa-clipboard-check"></i> Mark as verified</button>
+    <button class="btn amber" onclick="verifyApp(${id},'CORRECTION_REQUESTED')"><i class="fa-solid fa-pen-to-square"></i> Ask for correction</button></div>`;
+  if (r === "REGISTRAR" && a.status === "VERIFIED") actions = `
+    <label>Remarks</label><textarea id="remarks" rows="2" placeholder="Reason (required when rejecting)"></textarea>
+    <div class="actions"><button class="btn green" onclick="decide(${id},'APPROVED')"><i class="fa-solid fa-circle-check"></i> Approve</button>
+    <button class="btn red" onclick="decide(${id},'REJECTED')"><i class="fa-solid fa-circle-xmark"></i> Reject</button></div>`;
+  if (r === "REGISTRAR" && a.status === "APPROVED") actions = `
+    <div class="actions"><button class="btn amber" onclick="makeCert(${id})"><i class="fa-solid fa-stamp"></i> Generate certificate</button></div>`;
+  if (a.certificate_id) actions = `
+    <div class="actions"><button class="btn" onclick="downloadCert(${a.certificate_id},'${a.certificate_number}')"><i class="fa-solid fa-download"></i> Download certificate (PDF)</button></div>`;
+  if (mine && a.status === "CORRECTION_REQUESTED") actions += `
+    <div class="actions"><button class="btn amber" onclick="resubmit(${id})"><i class="fa-solid fa-rotate-right"></i> I have fixed it, resubmit</button></div>`;
+
+  $("drawerHost").innerHTML = `
+    <div class="overlay" id="overlay"><div class="drawer">
+      <div class="drawer-head"><div><h2>${esc(a.deceased.name)}</h2><span style="color:var(--muted)">Application #${a.application_id}</span></div>
+        <button class="x" onclick="closeDrawer()"><i class="fa-solid fa-xmark"></i></button></div>
+      ${stepper(a.status)}
+      ${a.remarks ? `<div class="note"><b><i class="fa-solid fa-message"></i> Officer remarks:</b> ${esc(a.remarks)}</div>` : ""}
+      <dl class="kv">
+        <dt>Status</dt><dd>${badge(a.status)}</dd>
+        <dt>Gender / Age</dt><dd>${esc(a.deceased.gender || "-")} / ${a.deceased.age ?? "-"}</dd>
+        <dt>Date of death</dt><dd>${fmtDate(a.deceased.date_of_death)}</dd>
+        <dt>Place of death</dt><dd>${esc(a.deceased.place_of_death)}</dd>
+        <dt>Cause of death</dt><dd>${esc(a.cause_of_death || "-")}</dd>
+        <dt>Submitted on</dt><dd>${fmtDate(a.submission_date)}</dd>
+        ${a.certificate_number ? `<dt>Certificate no.</dt><dd>${esc(a.certificate_number)}</dd>` : ""}
+      </dl>
+      <div class="section-title"><i class="fa-solid fa-paperclip"></i> Supporting documents</div>
+      ${docs}${upload}
+      ${actions ? `<div class="section-title"><i class="fa-solid fa-bolt"></i> Next step</div>${actions}` : ""}
+    </div></div>`;
+  $("overlay").onclick = (e) => { if (e.target.id === "overlay") closeDrawer(); };
+  if ($("upForm")) $("upForm").onsubmit = (e) => uploadDoc(e, id);
+}
+function closeDrawer() { $("drawerHost").innerHTML = ""; }
+
+async function refreshAfter(id) {
+  await loadApps();
+  if (state.page === "applications") drawTable();
+  if (state.page === "dashboard") pageDashboard();
+  if (id) openApp(id);
+}
+
+async function uploadDoc(e, id) {
+  e.preventDefault();
+  const fd = new FormData();
+  fd.append("document_type", $("docType").value);
+  fd.append("file", $("docFile").files[0]);
+  try { await api(`/api/applications/${id}/documents`, { method: "POST", body: fd }); toast("Document uploaded"); refreshAfter(id); }
+  catch (err) { toast(err.message, true); }
+}
+async function viewDoc(id) {
+  try { window.open(URL.createObjectURL(await api("/api/documents/" + id, { blob: true })), "_blank"); }
+  catch (err) { toast(err.message, true); }
+}
+async function markDoc(docId, status, appId) {
+  try { await api(`/api/documents/${docId}/verify`, { method: "PATCH", body: { status } }); toast("Document marked " + status.toLowerCase()); openApp(appId); }
+  catch (err) { toast(err.message, true); }
+}
+async function verifyApp(id, status) {
+  const remarks = $("remarks").value.trim();
+  if (status === "CORRECTION_REQUESTED" && !remarks) return toast("Please tell the applicant what needs to be corrected", true);
+  try { await api(`/api/applications/${id}/verify`, { method: "POST", body: { status, remarks } }); toast("Application updated"); refreshAfter(id); }
+  catch (err) { toast(err.message, true); }
+}
+async function decide(id, decision) {
+  const remarks = $("remarks").value.trim();
+  if (decision === "REJECTED" && !remarks) return toast("Please give a reason for rejecting", true);
+  try { await api(`/api/applications/${id}/decision`, { method: "POST", body: { decision, remarks } }); toast("Application " + decision.toLowerCase()); refreshAfter(id); }
+  catch (err) { toast(err.message, true); }
+}
+async function makeCert(id) {
+  try { const r = await api(`/api/applications/${id}/certificate`, { method: "POST" }); toast("Certificate " + r.certificate_number + " generated"); refreshAfter(id); }
+  catch (err) { toast(err.message, true); }
+}
+async function resubmit(id) {
+  try { await api("/api/applications/" + id, { method: "PUT", body: {} }); toast("Application sent for verification again"); refreshAfter(id); }
+  catch (err) { toast(err.message, true); }
+}
+async function downloadCert(certId, number) {
+  try {
+    const url = URL.createObjectURL(await api(`/api/certificates/${certId}/download`, { blob: true }));
+    const a = document.createElement("a"); a.href = url; a.download = number + ".pdf"; a.click();
+  } catch (err) { toast(err.message, true); }
+}
+
+// ---------------------------------------------------------------
+// admin: users and hospitals
+// ---------------------------------------------------------------
+async function pageUsers() {
+  let users = [], hospitals = [];
+  try { [users, hospitals] = await Promise.all([api("/api/admin/users"), api("/api/admin/hospitals")]); }
+  catch (err) { toast(err.message, true); }
+  $("view").innerHTML = `
+    <div class="page-head"><div><h2>Users</h2><p>Create staff accounts and switch people on or off.</p></div></div>
+    <div class="two-col" style="grid-template-columns:1.5fr 1fr;align-items:start">
+      <div class="card"><table><thead><tr><th>Name</th><th>Role</th><th>Status</th><th></th></tr></thead><tbody>
+        ${users.map(u => `<tr style="cursor:default"><td><b>${esc(u.name)}</b><br><small style="color:var(--muted)">${esc(u.email)}</small></td>
+          <td>${ROLE_LABEL[u.role]}</td>
+          <td><span class="badge ${u.status === "ACTIVE" ? "b-APPROVED" : "b-REJECTED"}">${u.status === "ACTIVE" ? "Active" : "Inactive"}</span></td>
+          <td><button class="btn ghost small" onclick="toggleUser(${u.user_id},'${u.status === "ACTIVE" ? "INACTIVE" : "ACTIVE"}')">${u.status === "ACTIVE" ? "Deactivate" : "Activate"}</button></td></tr>`).join("")}
+      </tbody></table></div>
+      <form class="card" id="userForm"><h3>Add a user</h3>
+        <label>Full name</label><input id="uName" required>
+        <label>Email</label><input id="uEmail" type="email" required>
+        <label>Temporary password</label><input id="uPass" minlength="6" required>
+        <label>Role</label><select id="uRole"><option value="REGISTRAR">Registrar</option><option value="VERIFIER">Verifier</option><option value="HOSPITAL_STAFF">Hospital staff</option><option value="ADMIN">Administrator</option></select>
+        <div id="hospWrap"><label>Hospital (for hospital staff)</label><select id="uHosp"><option value="">None</option>${hospitals.map(h => `<option value="${h.hospital_id}">${esc(h.hospital_name)}</option>`).join("")}</select></div>
+        <button class="btn block" type="submit"><i class="fa-solid fa-user-plus"></i> Create user</button>
+      </form>
+    </div>`;
+  $("userForm").onsubmit = async (e) => {
+    e.preventDefault();
+    try {
+      await api("/api/admin/users", { method: "POST", body: { name: $("uName").value, email: $("uEmail").value, password: $("uPass").value,
+        role: $("uRole").value, hospital_id: $("uHosp").value ? Number($("uHosp").value) : null } });
+      toast("User created"); pageUsers();
+    } catch (err) { toast(err.message, true); }
+  };
+}
+async function toggleUser(id, status) {
+  try { await api("/api/admin/users/" + id, { method: "PATCH", body: { status } }); toast("User updated"); pageUsers(); }
+  catch (err) { toast(err.message, true); }
+}
+
+async function pageHospitals() {
+  let list = [];
+  try { list = await api("/api/admin/hospitals"); } catch (err) { toast(err.message, true); }
+  $("view").innerHTML = `
+    <div class="page-head"><div><h2>Hospitals</h2><p>Hospitals that can report deaths through the system.</p></div></div>
+    <div class="two-col" style="grid-template-columns:1.5fr 1fr;align-items:start">
+      <div class="card">${list.length ? `<table><thead><tr><th>Hospital</th><th>Authorized person</th><th>Phone</th></tr></thead><tbody>
+        ${list.map(h => `<tr style="cursor:default"><td><b>${esc(h.hospital_name)}</b><br><small style="color:var(--muted)">${esc(h.address || "")}</small></td><td>${esc(h.authorized_person || "-")}</td><td>${esc(h.phone || "-")}</td></tr>`).join("")}
+        </tbody></table>` : `<div class="empty"><i class="fa-regular fa-hospital"></i>No hospitals added yet.</div>`}</div>
+      <form class="card" id="hospForm"><h3>Add a hospital</h3>
+        <label>Hospital name</label><input id="hName" required>
+        <label>Address</label><input id="hAddr">
+        <label>Phone</label><input id="hPhone">
+        <label>Authorized person</label><input id="hPerson">
+        <button class="btn block" type="submit"><i class="fa-solid fa-plus"></i> Add hospital</button>
+      </form>
+    </div>`;
+  $("hospForm").onsubmit = async (e) => {
+    e.preventDefault();
+    try {
+      await api("/api/admin/hospitals", { method: "POST", body: { hospital_name: $("hName").value, address: $("hAddr").value, phone: $("hPhone").value, authorized_person: $("hPerson").value } });
+      toast("Hospital added"); pageHospitals();
+    } catch (err) { toast(err.message, true); }
+  };
+}
+
+// ---------------------------------------------------------------
+// public certificate check
+// ---------------------------------------------------------------
+function verifyBox() {
+  return `<div class="card" style="max-width:520px">
+    <label style="margin-top:0">Certificate number</label>
+    <div style="display:flex;gap:10px"><input id="certNo" placeholder="DC-2026-000001"><button class="btn" id="certGo"><i class="fa-solid fa-magnifying-glass"></i> Check</button></div>
+    <div id="verifyOut"></div></div>`;
+}
+function wireVerify() {
+  const run = async () => {
+    const no = $("certNo").value.trim();
+    if (!no) return;
+    const res = await fetch("/api/certificates/verify/" + encodeURIComponent(no));
+    const d = await res.json().catch(() => ({}));
+    $("verifyOut").innerHTML = d.valid
+      ? `<div class="verify-result good"><b><i class="fa-solid fa-circle-check" style="color:var(--green)"></i> This certificate is genuine.</b><br>
+         ${esc(d.deceased_name)}, died on ${fmtDate(d.date_of_death)}.<br>Issued on ${fmtDate(d.issue_date)}.</div>`
+      : `<div class="verify-result bad"><b><i class="fa-solid fa-circle-xmark" style="color:var(--red)"></i> No certificate found with that number.</b><br>Check the number and try again.</div>`;
+  };
+  $("certGo").onclick = run;
+  $("certNo").onkeydown = (e) => e.key === "Enter" && run();
+}
+function pageVerify() {
+  $("view").innerHTML = `<div class="page-head"><div><h2>Verify a certificate</h2><p>Confirm that a certificate number was really issued by this office.</p></div></div>${verifyBox()}`;
+  wireVerify();
+}
+function openVerifyDialog() {
+  $("drawerHost").innerHTML = `<div class="overlay" id="overlay" style="justify-content:center;align-items:center">
+    <div class="card" style="width:min(560px,92%)"><div class="drawer-head"><h2>Verify a certificate</h2><button class="x" onclick="closeDrawer()"><i class="fa-solid fa-xmark"></i></button></div>${verifyBox()}</div></div>`;
+  $("overlay").onclick = (e) => { if (e.target.id === "overlay") closeDrawer(); };
+  wireVerify();
+}
+
+// ---------------------------------------------------------------
+if (state.token) startApp();
+</script>
+</body>
+</html>
